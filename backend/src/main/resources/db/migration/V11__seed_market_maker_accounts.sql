@@ -1,4 +1,6 @@
 -- V11: Seed High-Liquidity Market Maker & Taker Accounts
+SELECT setval(pg_get_serial_sequence('wallets', 'id'), COALESCE((SELECT MAX(id) FROM wallets), 1));
+SELECT setval(pg_get_serial_sequence('users', 'id'), COALESCE((SELECT MAX(id) FROM users), 1));
 
 -- 1. Ensure User 3 (Bot Taker) exists
 INSERT INTO users (id, username, email, password_hash, role)
@@ -9,6 +11,9 @@ ON CONFLICT (id) DO UPDATE SET username = EXCLUDED.username;
 INSERT INTO wallets (user_id)
 VALUES (1), (2), (3)
 ON CONFLICT (user_id) DO NOTHING;
+
+SELECT setval(pg_get_serial_sequence('wallets', 'id'), COALESCE((SELECT MAX(id) FROM wallets), 1));
+SELECT setval(pg_get_serial_sequence('users', 'id'), COALESCE((SELECT MAX(id) FROM users), 1));
 
 -- 3. Top up Balances for User 1 (MM Bid), User 2 (MM Ask), User 3 (Taker)
 INSERT INTO balances (wallet_id, asset_id, available, reserved)
