@@ -35,10 +35,10 @@ public class Balance {
     @JoinColumn(name = "asset_id", nullable = false)
     private Asset asset;
 
-    @Column(nullable = false, precision = 30, scale = 10)
+    @Column(nullable = false, precision = 36, scale = 18)
     private BigDecimal available;
 
-    @Column(nullable = false, precision = 30, scale = 10)
+    @Column(nullable = false, precision = 36, scale = 18)
     private BigDecimal reserved;
 
     @Version

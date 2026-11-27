@@ -1,4 +1,3 @@
-
 package com.shreejal.exchange.model;
 
 import jakarta.persistence.*;
@@ -39,6 +38,12 @@ public class Withdrawal {
 
     @Column(name = "idempotency_key", nullable = false, length = 100)
     private String idempotencyKey;
+
+    // --- NEW FIELD ADDED HERE ---
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false, length = 20)
+    private WithdrawalStatus status = WithdrawalStatus.PENDING;
+    // ----------------------------
 
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;

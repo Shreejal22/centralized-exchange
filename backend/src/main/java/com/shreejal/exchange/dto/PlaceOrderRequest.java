@@ -9,15 +9,14 @@ import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.Digits;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
-import jakarta.validation.constraints.Positive;
 import jakarta.validation.constraints.Size;
 
 import java.math.BigDecimal;
 
 public class PlaceOrderRequest {
 
-    @NotNull
-    @Positive
+
+
     private Long userId;
 
     @NotBlank
@@ -41,7 +40,6 @@ public class PlaceOrderRequest {
     @Digits(integer = 20, fraction = 10)
     private BigDecimal price;
 
-    @NotBlank
     @Size(max = 100)
     private String clientOrderId;
 
@@ -66,13 +64,7 @@ public class PlaceOrderRequest {
                 || orderType == OrderType.LIMIT;
     }
 
-    public Long getUserId() {
-        return userId;
-    }
 
-    public void setUserId(Long userId) {
-        this.userId = userId;
-    }
 
     public String getSymbol() {
         return symbol;
@@ -128,5 +120,13 @@ public class PlaceOrderRequest {
 
     public void setClientOrderId(String clientOrderId) {
         this.clientOrderId = clientOrderId;
+    }
+
+    public Long getUserId() {
+        return userId;
+    }
+
+    public void setUserId(Long userId) {
+        this.userId = userId;
     }
 }

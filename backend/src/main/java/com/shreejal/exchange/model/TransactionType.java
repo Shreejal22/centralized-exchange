@@ -1,12 +1,14 @@
 package com.shreejal.exchange.model;
 
 public enum TransactionType {
-
     DEPOSIT,
     WITHDRAWAL,
     TRADE,
+    TRADE_BUY,
+    TRADE_SELL,
     FEE,
-    TRANSFER,
-    ADJUSTMENT,
-    REVERSAL
+    RESERVE,
+    RELEASE,
+    REFUND,
+    SIGNUP_BONUS
 }

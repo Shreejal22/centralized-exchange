@@ -27,6 +27,9 @@ public class Asset {
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
 
+    @Column(nullable = false)
+    private Integer decimals = 18;
+
     @PrePersist
     protected void onCreate() {
         createdAt = Instant.now();

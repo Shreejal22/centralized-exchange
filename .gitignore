@@ -29,3 +29,14 @@ Thumbs.db
 # Local database and generated data
 *.dump
 *.sql.gz
+
+# Node dependencies & web builds
+node_modules/
+**/node_modules/
+dist/
+**/dist/
+
+# Generated proof artifacts & test scratchpad
+*proofs.json
+**/proofs.json
+test-parked/

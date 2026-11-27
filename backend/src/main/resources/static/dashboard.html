@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Solvency Dashboard - Obsidian Exchange</title>
+    <script src="https://cdn.jsdelivr.net/npm/ethers@5.7.2/dist/ethers.umd.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-main: #0b0e11;
+            --bg-card: #1e2329;
+            --text-main: #eaecef;
+            --text-muted: #848e9c;
+            --accent-green: #0ecb81;
+            --accent-red: #f6465d;
+            --border-color: #2b3139;
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-main);
+            color: var(--text-main);
+            padding: 40px 20px;
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .header {
+            width: 100%;
+            max-width: 800px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 40px;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 20px;
+        }
+        .header h2 { font-weight: 700; font-size: 20px; margin: 0; }
+        .nav-links a { color: var(--text-muted); text-decoration: none; margin-left: 20px; font-size: 14px; font-weight: 500; }
+        .nav-links a:hover { color: var(--text-main); }
+        
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            width: 100%;
+            max-width: 800px;
+            margin-bottom: 30px;
+        }
+        .card {
+            background-color: var(--bg-card);
+            padding: 30px;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+            text-align: center;
+        }
+        .card h3 { color: var(--text-muted); font-size: 14px; font-weight: 500; margin-top: 0; margin-bottom: 15px; text-transform: uppercase; letter-spacing: 0.5px;}
+        .card .value { font-size: 36px; font-weight: 700; margin: 0; }
+        
+        .status-card {
+            grid-column: span 2;
+            background: linear-gradient(180deg, rgba(14, 203, 129, 0.05) 0%, rgba(30, 35, 41, 1) 100%);
+            border: 1px solid rgba(14, 203, 129, 0.2);
+        }
+        .status-card h3 { color: var(--text-main); }
+        .status-card .value { font-size: 48px; color: var(--accent-green); margin: 10px 0; }
+        .status-card p { color: var(--text-muted); font-size: 14px; margin: 0; }
+        
+        .root-info {
+            background: var(--bg-card);
+            padding: 20px;
+            border-radius: 8px;
+            width: 100%;
+            max-width: 800px;
+            box-sizing: border-box;
+            border: 1px solid var(--border-color);
+        }
+        .root-info p { font-family: monospace; color: var(--text-muted); font-size: 12px; word-break: break-all; margin: 5px 0; }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <h2>Obsidian</h2>
+        <div class="nav-links">
+            <a href="/verify.html">Verify My Balance</a>
+            <a href="/dashboard.html" style="color: var(--accent-green);">Solvency Dashboard</a>
+        </div>
+    </div>
+
+    <div class="dashboard-grid">
+        <div class="card">
+            <h3>Total Assets (On-Chain)</h3>
+            <p class="value" id="totalAssets">Loading...</p>
+        </div>
+        <div class="card">
+            <h3>Total Liabilities (User Balances)</h3>
+            <p class="value" id="totalLiabilities">Loading...</p>
+        </div>
+        <div class="card status-card" id="statusCard">
+            <h3>Exchange Solvency Status</h3>
+            <p class="value" id="reserveRatio">--%</p>
+            <p id="statusMessage">Fetching on-chain data...</p>
+        </div>
+    </div>
+
+    <div class="root-info">
+        <h3 style="margin-top:0; font-size:14px; color:var(--text-main);">Current Merkle Root</h3>
+        <p id="merkleRoot">Loading...</p>
+    </div>
+
+    <script>
+        const CONTRACT_ADDRESS = "0xa7b616c9b6f8d9809a661d57de66eb11c121c770";
+        const ABI = [
+            "function latestRoot() public view returns (bytes32)",
+            "function totalAssets() public view returns (uint256)",
+            "function totalLiabilities() public view returns (uint256)"
+        ];
+
+        async function loadDashboard() {
+            try {
+                const provider = new ethers.providers.JsonRpcProvider("https://ethereum-sepolia-rpc.publicnode.com");
+                const contract = new ethers.Contract(CONTRACT_ADDRESS, ABI, provider);
+
+                // Fetch all data from the smart contract
+                const root = await contract.latestRoot();
+                const assets = await contract.totalAssets();
+                const liabilities = await contract.totalLiabilities();
+
+                // Update the root
+                document.getElementById("merkleRoot").innerText = root;
+
+                // Update Assets and Liabilities (converting from BigNumber)
+                document.getElementById("totalAssets").innerText = "$" + assets.toString();
+                document.getElementById("totalLiabilities").innerText = "$" + liabilities.toString();
+
+                // Calculate Reserve Ratio
+                // Math: (Assets / Liabilities) * 100
+                let ratio = 0;
+                if (liabilities.toString() !== "0") {
+                    // We use BigNumber math and format it to a string with 2 decimals
+                    ratio = (assets.mul(10000).div(liabilities).toNumber() / 100).toFixed(2);
+                }
+
+                const ratioElement = document.getElementById("reserveRatio");
+                const statusElement = document.getElementById("statusMessage");
+                const statusCard = document.getElementById("statusCard");
+
+                ratioElement.innerText = ratio + "%";
+
+                // Check if solvent
+                if (parseFloat(ratio) >= 100) {
+                    ratioElement.style.color = "var(--accent-green)";
+                    statusElement.innerText = "Fully Solvent. 100% of user funds are backed by on-chain assets.";
+                } else {
+                    ratioElement.style.color = "var(--accent-red)";
+                    statusElement.innerText = "Warning: Exchange is undercollateralized.";
+                    statusCard.style.background = "linear-gradient(180deg, rgba(246, 70, 93, 0.05) 0%, rgba(30, 35, 41, 1) 100%)";
+                    statusCard.style.borderColor = "rgba(246, 70, 93, 0.2)";
+                }
+
+            } catch (error) {
+                console.error(error);
+                document.getElementById("statusMessage").innerText = "Error loading on-chain data.";
+            }
+        }
+
+        // Run when page loads
+        window.onload = loadDashboard;
+    </script>
+</body>
+</html>

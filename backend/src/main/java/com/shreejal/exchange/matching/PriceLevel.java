@@ -2,9 +2,6 @@ package com.shreejal.exchange.matching;
 
 import java.math.BigDecimal;
 import java.util.ArrayDeque;
-import java.util.HashMap;
-import java.util.Map;
-import java.util.UUID;
 
 public class PriceLevel {
 

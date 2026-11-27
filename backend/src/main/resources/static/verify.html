@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Proof of Reserves - Obsidian Exchange</title>
+
+    <!-- Ethers.js v5 -->
+    <script src="https://cdn.jsdelivr.net/npm/ethers@5.7.2/dist/ethers.umd.min.js"></script>
+    
+    <!-- Google Fonts for that clean look -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --bg-main: #0b0e11;
+            --bg-card: #1e2329;
+            --bg-input: #2b3139;
+            --text-main: #eaecef;
+            --text-muted: #848e9c;
+            --accent-green: #0ecb81;
+            --accent-green-hover: #0bb873;
+            --accent-red: #f6465d;
+            --border-color: #2b3139;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-main);
+            color: var(--text-main);
+            padding: 40px 20px;
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        /* Header to match your navbar */
+        .header {
+            width: 100%;
+            max-width: 600px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 40px;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 20px;
+        }
+
+        .header h2 {
+            font-weight: 700;
+            font-size: 20px;
+            margin: 0;
+            letter-spacing: -0.5px;
+        }
+
+        .badge {
+            background: rgba(14, 203, 129, 0.1);
+            color: var(--accent-green);
+            padding: 4px 10px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: 600;
+            border: 1px solid rgba(14, 203, 129, 0.2);
+        }
+
+        .container {
+            background-color: var(--bg-card);
+            padding: 30px;
+            border-radius: 8px;
+            width: 100%;
+            max-width: 600px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+            border: 1px solid var(--border-color);
+            box-sizing: border-box;
+        }
+
+        h1 {
+            font-size: 24px;
+            font-weight: 600;
+            margin-top: 0;
+            margin-bottom: 10px;
+            letter-spacing: -0.5px;
+        }
+
+        p.subtitle {
+            color: var(--text-muted);
+            font-size: 14px;
+            margin-bottom: 30px;
+            line-height: 1.5;
+        }
+
+        label {
+            display: block;
+            font-size: 13px;
+            color: var(--text-muted);
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+
+        input {
+            width: 100%;
+            padding: 14px;
+            background-color: var(--bg-input);
+            border: 1px solid transparent;
+            border-radius: 4px;
+            color: var(--text-main);
+            font-size: 15px;
+            box-sizing: border-box;
+            transition: border-color 0.2s;
+            font-family: 'Inter', sans-serif;
+            margin-bottom: 20px;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: var(--accent-green);
+        }
+
+        input::placeholder {
+            color: #5e6673;
+        }
+
+        button {
+            width: 100%;
+            padding: 14px;
+            background-color: var(--accent-green);
+            color: #000;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: background-color 0.2s;
+            font-family: 'Inter', sans-serif;
+            margin-top: 10px;
+        }
+
+        button:hover {
+            background-color: var(--accent-green-hover);
+        }
+
+        #result {
+            margin-top: 20px;
+            padding: 16px;
+            border-radius: 4px;
+            font-weight: 500;
+            text-align: center;
+            display: none;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        .valid {
+            background: rgba(14, 203, 129, 0.1);
+            color: var(--accent-green);
+            border: 1px solid rgba(14, 203, 129, 0.2);
+            display: block !important;
+        }
+
+        .invalid {
+            background: rgba(246, 70, 93, 0.1);
+            color: var(--accent-red);
+            border: 1px solid rgba(246, 70, 93, 0.2);
+            display: block !important;
+        }
+
+        .info {
+            background: var(--bg-main);
+            padding: 20px;
+            margin-top: 30px;
+            border-radius: 4px;
+            border: 1px solid var(--border-color);
+        }
+
+        .info h3 {
+            font-size: 14px;
+            color: var(--text-main);
+            margin-top: 0;
+            margin-bottom: 15px;
+            font-weight: 600;
+        }
+
+        .info p {
+            font-size: 12px;
+            color: var(--text-muted);
+            margin: 8px 0;
+            word-break: break-all;
+            font-family: monospace;
+        }
+        
+        .info p span {
+            color: var(--text-main);
+        }
+    </style>
+</head>
+<body>
+
+        <div class="header">
+        <h2>Obsidian</h2>
+        <div class="nav-links">
+            <a href="/verify.html" style="color: var(--accent-green);">Verify My Balance</a>
+            <a href="/dashboard.html">Solvency Dashboard</a>
+        </div>
+    </div>
+
+    <div class="container">
+        <h1>Verify Your Solvency</h1>
+        <p class="subtitle">Cryptographically verify that your account balance is included in the on-chain Merkle Root without revealing your identity.</p>
+
+        <label for="userInput">Account ID</label>
+        <input type="text" id="userInput" value="user2" placeholder="Enter your Account ID (e.g., user2)">
+
+        <button onclick="fetchAndVerify()">Verify Proof</button>
+
+        <div id="result"></div>
+
+        <div class="info">
+            <h3>Verification Details</h3>
+            <p>Calculated Root: <span id="calculatedRoot">Not calculated</span></p>
+            <p>On-Chain Root: <span id="onChainRoot">Not fetched</span></p>
+        </div>
+    </div>
+
+    <script>
+        const CONTRACT_ADDRESS = "0xa7b616c9b6f8d9809a661d57de66eb11c121c770";
+      const ABI = [
+    "function latestRoot() public view returns (bytes32)",
+    "function totalAssets() public view returns (uint256)",
+    "function totalLiabilities() public view returns (uint256)"
+];
+
+        async function fetchAndVerify() {
+            const resultDiv = document.getElementById("result");
+            const userId = document.getElementById("userInput").value.trim();
+
+            if (!userId) {
+                alert("Please enter your Account ID");
+                return;
+            }
+
+            try {
+                resultDiv.className = "";
+                resultDiv.innerText = "Fetching proof...";
+                resultDiv.style.display = "block";
+
+                const response = await fetch(`/api/get-proof?user=${userId}`);
+                const data = await response.json();
+                
+                if (data.error) throw new Error("API Error: " + data.error);
+                if (!data.proof || !data.proof.proof) throw new Error("Proof data missing");
+
+                const balanceStr = data.proof.balanceStr;
+                const proof = data.proof.proof;
+
+                resultDiv.innerText = "Verifying against blockchain...";
+
+                const provider = new ethers.providers.JsonRpcProvider("https://ethereum-sepolia-rpc.publicnode.com");
+                const contract = new ethers.Contract(CONTRACT_ADDRESS, ABI, provider);
+                const onChainRoot = await contract.latestRoot();
+
+                let currentHash = ethers.utils.keccak256(ethers.utils.toUtf8Bytes(balanceStr));
+
+                for (let i = 0; i < proof.length; i++) {
+                    const p = proof[i];
+                    let siblingHex = "0x" + p.data.data.map(num => num.toString(16).padStart(2, "0")).join("");
+
+                    let combined;
+                    if (p.position === "left") {
+                        combined = ethers.utils.concat([ethers.utils.arrayify(siblingHex), ethers.utils.arrayify(currentHash)]);
+                    } else {
+                        combined = ethers.utils.concat([ethers.utils.arrayify(currentHash), ethers.utils.arrayify(siblingHex)]);
+                    }
+                    currentHash = ethers.utils.keccak256(combined);
+                }
+
+                document.getElementById("calculatedRoot").innerText = currentHash;
+                document.getElementById("onChainRoot").innerText = onChainRoot;
+
+                if (currentHash.toLowerCase() === onChainRoot.toLowerCase()) {
+                    resultDiv.className = "valid";
+                    resultDiv.innerText = "✓ SUCCESS: Your balance is verified on-chain.";
+                } else {
+                    resultDiv.className = "invalid";
+                    resultDiv.innerText = "✗ FAILED: Proof does not match the on-chain root.";
+                }
+
+            } catch (error) {
+                console.error(error);
+                resultDiv.className = "invalid";
+                resultDiv.innerText = "Error: " + error.message;
+            }
+        }
+    </script>
+</body>
+</html>

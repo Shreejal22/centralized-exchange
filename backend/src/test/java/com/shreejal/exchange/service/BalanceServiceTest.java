@@ -83,7 +83,7 @@ class BalanceServiceTest {
         when(balance.getAvailable())
                 .thenReturn(new BigDecimal("20.0000000000"));
 
-        InsufficientBalanceException exception = assertThrows(
+        assertThrows(
                 InsufficientBalanceException.class,
                 () -> balanceService.lock(
                         wallet,

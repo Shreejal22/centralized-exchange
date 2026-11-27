@@ -8,9 +8,9 @@ services:
       POSTGRES_USER: exchange
       POSTGRES_PASSWORD: exchange
     ports:
-      - "5433:5432"
+      - "${POSTGRES_PORT:-5433}:5432"
     volumes:
-      - postgres_data:/var/lib/postgresql
+      - postgres_data:/var/lib/postgresql/data
 
   redis:
     image: redis:latest
@@ -32,8 +32,39 @@ services:
     volumes:
       - rabbitmq_data:/var/lib/rabbitmq
 
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: exchange-backend
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/exchange
+      SPRING_DATASOURCE_USERNAME: exchange
+      SPRING_DATASOURCE_PASSWORD: exchange
+      SPRING_DATA_REDIS_HOST: redis
+      SPRING_DATA_REDIS_PORT: 6379
+      SPRING_RABBITMQ_HOST: rabbitmq
+      SPRING_RABBITMQ_PORT: 5672
+      SPRING_RABBITMQ_USERNAME: exchange
+      SPRING_RABBITMQ_PASSWORD: exchange
+    ports:
+      - "8080:8080"
+    depends_on:
+      - postgres
+      - redis
+      - rabbitmq
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: exchange-frontend
+    ports:
+      - "5173:80"
+    depends_on:
+      - backend
+
 volumes:
   postgres_data:
   redis_data:
   rabbitmq_data:
-

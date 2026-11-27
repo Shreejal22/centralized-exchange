@@ -45,6 +45,11 @@ public class Order {
     @JoinColumn(name = "trading_pair_id", nullable = false)
     private TradingPair tradingPair;
 
+
+    // TECH DEBT: side/orderType/timeInForce/status are Strings.
+    // Refactor to enums (OrderSide/OrderType/TimeInForce/OrderStatus) in a dedicated pass —
+    // touches MatchingEngine, OrderService, OrderTransactionService, and every status comparison.
+    // Tracked in NOTES.md.
     @Column(nullable = false, length = 10)
     private String side;
 
@@ -66,7 +71,7 @@ public class Order {
     @Column(nullable = false, length = 20)
     private String status;
 
-    @Column(name = "client_order_id", length = 100)
+    @Column(name = "client_order_id",nullable = false, length = 100)
     private String clientOrderId;
 
     @Version
