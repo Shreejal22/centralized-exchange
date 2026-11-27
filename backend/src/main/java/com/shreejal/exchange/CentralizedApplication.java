@@ -44,42 +44,46 @@ public class CentralizedApplication {
 			PlatformTransactionManager transactionManager
 	) {
 		return args -> {
-			new TransactionTemplate(transactionManager).execute(status -> {
-				Asset btc = assetRepository.findBySymbol("BTC").orElseGet(() -> {
-					Asset a = new Asset();
-					a.setSymbol("BTC");
-					a.setName("Bitcoin");
-					return assetRepository.save(a);
-				});
+			try {
+				new TransactionTemplate(transactionManager).execute(status -> {
+					Asset btc = assetRepository.findBySymbol("BTC").orElseGet(() -> {
+						Asset a = new Asset();
+						a.setSymbol("BTC");
+						a.setName("Bitcoin");
+						return assetRepository.save(a);
+					});
 
-				Asset usdt = assetRepository.findBySymbol("USDT").orElseGet(() -> {
-					Asset a = new Asset();
-					a.setSymbol("USDT");
-					a.setName("Tether");
-					return assetRepository.save(a);
-				});
+					Asset usdt = assetRepository.findBySymbol("USDT").orElseGet(() -> {
+						Asset a = new Asset();
+						a.setSymbol("USDT");
+						a.setName("Tether");
+						return assetRepository.save(a);
+					});
 
-				tradingPairRepository.findBySymbol("BTC_USDT").orElseGet(() -> {
-					TradingPair p = new TradingPair();
-					p.setSymbol("BTC_USDT");
-					p.setBaseAsset(btc);
-					p.setQuoteAsset(usdt);
-					return tradingPairRepository.save(p);
-				});
+					tradingPairRepository.findBySymbol("BTC_USDT").orElseGet(() -> {
+						TradingPair p = new TradingPair();
+						p.setSymbol("BTC_USDT");
+						p.setBaseAsset(btc);
+						p.setQuoteAsset(usdt);
+						return tradingPairRepository.save(p);
+					});
 
-				seedUser(1L, "testuser", "test@example.com", userRepository, walletRepository, balanceRepository, btc, usdt);
-				seedUser(2L, "testuser2", "test2@example.com", userRepository, walletRepository, balanceRepository, btc, usdt);
-				seedUser(3L, "user1", "user1@example.com", userRepository, walletRepository, balanceRepository, btc, usdt, new BigDecimal("100.00"), BigDecimal.ZERO);
-				seedUser(4L, "user2", "user2@example.com", userRepository, walletRepository, balanceRepository, btc, usdt, new BigDecimal("200.00"), BigDecimal.ZERO);
-				seedUser(5L, "user3", "user3@example.com", userRepository, walletRepository, balanceRepository, btc, usdt, new BigDecimal("300.00"), BigDecimal.ZERO);
-				seedUser(6L, "user4", "user4@example.com", userRepository, walletRepository, balanceRepository, btc, usdt, new BigDecimal("400.00"), BigDecimal.ZERO);
-				return null;
-			});
+					seedUser("testuser", "test@example.com", userRepository, walletRepository, balanceRepository, btc, usdt);
+					seedUser("testuser2", "test2@example.com", userRepository, walletRepository, balanceRepository, btc, usdt);
+					seedUser("user1", "user1@example.com", userRepository, walletRepository, balanceRepository, btc, usdt, new BigDecimal("100.00"), BigDecimal.ZERO);
+					seedUser("user2", "user2@example.com", userRepository, walletRepository, balanceRepository, btc, usdt, new BigDecimal("200.00"), BigDecimal.ZERO);
+					seedUser("user3", "user3@example.com", userRepository, walletRepository, balanceRepository, btc, usdt, new BigDecimal("300.00"), BigDecimal.ZERO);
+					seedUser("user4", "user4@example.com", userRepository, walletRepository, balanceRepository, btc, usdt, new BigDecimal("400.00"), BigDecimal.ZERO);
+					return null;
+				});
+			} catch (Exception e) {
+				org.slf4j.LoggerFactory.getLogger(CentralizedApplication.class)
+						.warn("Seed test data initialization encountered an issue (safe to ignore if already seeded): {}", e.getMessage());
+			}
 		};
 	}
 
 	private void seedUser(
-			Long id,
 			String username,
 			String email,
 			UserRepository userRepository,
@@ -88,11 +92,10 @@ public class CentralizedApplication {
 			Asset btc,
 			Asset usdt
 	) {
-		seedUser(id, username, email, userRepository, walletRepository, balanceRepository, btc, usdt, new BigDecimal("100000.00"), new BigDecimal("10.00"));
+		seedUser(username, email, userRepository, walletRepository, balanceRepository, btc, usdt, new BigDecimal("100000.00"), new BigDecimal("10.00"));
 	}
 
 	private void seedUser(
-			Long id,
 			String username,
 			String email,
 			UserRepository userRepository,
@@ -103,12 +106,11 @@ public class CentralizedApplication {
 			BigDecimal usdtBalance,
 			BigDecimal btcBalance
 	) {
-		User user = userRepository.findById(id).orElseGet(() -> {
+		User user = userRepository.findByUsername(username).orElseGet(() -> {
 			User u = new User();
-			u.setId(id);
 			u.setUsername(username);
 			u.setEmail(email);
-			u.setPasswordHash("dummyhash");
+			u.setPasswordHash("$2a$10$dummyhashformmbot0000000000000000000000000000000000000");
 			return userRepository.save(u);
 		});
 
